@@ -1,0 +1,11 @@
+# Data: the raw ÖBB train-run file is tracked (CC BY 3.0 AT, redistribution allowed with attribution);
+# processed files are reproducible by running notebooks/01_priprava_podatkov.ipynb
+data/processed/
+data/raw/*
+!data/raw/mmtis_zugfahrten.zip
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
