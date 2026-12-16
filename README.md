@@ -24,15 +24,19 @@ pip install -r requirements.txt
 jupyter notebook
 ```
 
-Zvezke zaženite po vrsti (01 → 02). V VS Code izberite jedro `.venv`.
+Najprej zaženite `01_podatki.ipynb` (ustvari vzorec), nato v poljubnem vrstnem redu
+`02_regresija.ipynb` in `03_klasifikacija.ipynb`. V VS Code izberite jedro `.venv`.
+Zvezka 02 in 03 potrebujeta vsak po nekaj minut (uporabljata 10 vzporednih procesov).
 
 ## Struktura
 
 | Pot | Vsebina |
 |---|---|
-| `notebooks/01_priprava_podatkov.ipynb` | 1.1 izbor podatkov, 1.2 čiščenje, izpeljane spremenljivke, vzorec in časovna delitev |
-| `notebooks/02_osnovna_analiza.ipynb` | 1.3 opisna statistika, 1.4 bivariatna analiza, 1.5 izbor spremenljivk (ločeno za regresijo in klasifikacijo) |
+| `notebooks/01_podatki.ipynb` | skupni del: 1.1 izbor podatkov, 1.2 čiščenje, izpeljane spremenljivke, vzorec s časovno delitvijo, 1.3 opisna statistika |
+| `notebooks/02_regresija.ipynb` | a) regresija (`arr_delay`): 1.4 bivariatna analiza, 1.5 izbor spremenljivk, 2.1–2.3 modeli, 10-fold CV in izbor treh najboljših |
+| `notebooks/03_klasifikacija.ipynb` | b) klasifikacija (`late`): 1.4 bivariatna analiza, 1.5 izbor spremenljivk, 2.1–2.3 modeli, 10-fold CV in izbor treh najboljših |
 | `data/raw/mmtis_zugfahrten.zip` | surovi podatki ÖBB |
 | `data/processed/oebb_vzorec.csv` | izhod zvezka 01: 100.000 voženj, stolpec `split` = train/test |
-| `data/processed/izbrane_spremenljivke.json` | izhod zvezka 02: izbrane spremenljivke za regresijo in klasifikacijo |
+| `data/processed/model_regresija.json`, `model_klasifikacija.json` | izhod zvezkov 02 in 03: izbrane spremenljivke, optimalni hiperparametri in izbor treh najboljših modelov |
+| `data/processed/cv_*.csv`, `optimizacija_*.csv` | izhod zvezkov 02 in 03: metrike po pregibih in rezultati optimizacije |
 | `SourceMaterial/` | navodila naloge in gradiva |
