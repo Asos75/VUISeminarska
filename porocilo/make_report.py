@@ -347,6 +347,12 @@ _usm = find(_t66, "skupina z rezervo")
 table(_usm, "Tabela: Najmanjši ukrep po načinu usmerjanja rezerve (r ≤ 15 min)", font=7, round_=3)
 md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Večina zamude"))
 
+h("Prepozni odhodi: konica, vikendi in prazniki", 3)
+md_block(nb_markdown("05_optimizacija.ipynb", "#### Prepozni odhodi").replace("#### Prepozni odhodi: konica, vikendi in prazniki", ""))
+table(find(_t66, "odhod > 5 min (%)"), "Tabela: Zamuda ob odhodu in prihodu po vrsti dneva in konici (celoten vzorec)", font=6.5, round_=2)
+table(find(_t66, "ukrep A (odhod ≤ 2 min) velja za"), "Tabela: Ukrep A le v delu dneva (ob ukrepih B in C)", round_=2)
+md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Vikendi in prazniki"))
+
 h("Ali cilj drži skozi čas (po mesecih in tednih)", 2)
 md_block(nb_markdown("05_optimizacija.ipynb", "### 6.7").replace("### 6.7 Ali cilj drži skozi čas (po mesecih in tednih)", ""))
 table(find(_t66, "merilo"), "Tabela: Najmanjši ukrep glede na merilo doseganja cilja", font=7, round_=2)
