@@ -318,6 +318,34 @@ with tab3:
     ax.legend()
     st.pyplot(fig)
 
+    st.markdown("**Ali cilj drži skozi čas?** (točnost po tednih in mesecih testnega obdobja)")
+    if task == "reg":
+        days = pd.to_datetime(test.betriebstag)
+        ok_after = pd.Series(new <= LATE_MIN)
+        ok_before = pd.Series(test.arr_delay.to_numpy() <= LATE_MIN)
+        weeks = days.dt.to_period("W").dt.start_time.to_numpy()
+        months = days.dt.to_period("M").astype(str).to_numpy()
+        wk = pd.DataFrame({"pred": ok_before.groupby(weeks).mean(), "po": ok_after.groupby(weeks).mean()}) * 100
+        mo = pd.DataFrame({"pred": ok_before.groupby(months).mean(), "po": ok_after.groupby(months).mean()}) * 100
+        c1, c2 = st.columns(2)
+        c1.metric("Tednov z ≥ 95 %", f"{(wk.po >= 95).sum()} / {len(wk)}", f"najslabši teden {wk.po.min():.2f} %",
+                  delta_color="off")
+        c2.metric("Mesecev z ≥ 95 %", f"{(mo.po >= 95).sum()} / {len(mo)}", f"najslabši mesec {mo.po.min():.2f} %",
+                  delta_color="off")
+        fig, ax = plt.subplots(figsize=(9, 3.2))
+        ax.plot(wk.index, wk.pred, "o-", color="grey", label="pred")
+        ax.plot(wk.index, wk.po, "o-", label="po ukrepu")
+        ax.axhline(TARGET_PUNCT * 100, color="red", lw=1, label="cilj 95 %")
+        ax.set_ylabel("točnost ≤ 5 min (%)")
+        ax.set_xlabel("teden")
+        ax.legend(fontsize=8)
+        fig.autofmt_xdate()
+        st.pyplot(fig)
+        st.caption("Tedenska točnost temelji na približno 2.000 vožnjah vzorca na teden, zato niha za približno "
+                   "±1 odst. točke zgolj zaradi vzorčenja. V celotnih podatkih ÖBB je voženj na teden približno 20-krat več.")
+    else:
+        st.info("Prikaz po tednih je na voljo za regresijski model (klasifikacija ocenjuje le povprečni delež).")
+
     res = pd.DataFrame([{"model": name, "c": cap_g, "t": t_g, "r": r_g, "tocnost_pred": 1 - p_before,
                          "tocnost_po": 1 - p_after, "dpmo_pred": dpmo(p_before), "dpmo_po": dpmo(p_after),
                          "sigma_pred": sigma_level(p_before), "sigma_po": sigma_level(p_after)}])

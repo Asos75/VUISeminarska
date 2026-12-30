@@ -77,11 +77,16 @@ def add_runs(par, text, bold=False, italic=False):
     for i, part in enumerate(parts):
         sub = part.split("`")
         for j, s in enumerate(sub):
-            r = par.add_run(s)
-            r.bold = bold or i % 2 == 1
-            r.italic = italic
-            if j % 2 == 1:
-                r.font.name = "Consolas"
+            # *ležeče* (le izven kode)
+            pieces = re.split(r"(?<![\w*])\*([^*\s][^*]*?)\*(?![\w*])", s) if j % 2 == 0 else [s]
+            for k, piece in enumerate(pieces):
+                if not piece:
+                    continue
+                r = par.add_run(piece)
+                r.bold = bold or i % 2 == 1
+                r.italic = italic or k % 2 == 1
+                if j % 2 == 1:
+                    r.font.name = "Consolas"
 
 
 def bullets(items):
@@ -119,12 +124,19 @@ def md_block(text):
             flush()
             lvl = len(s) - len(s.lstrip("#"))
             h(s.lstrip("#").strip(), min(lvl + 1, 4))
-        elif s.startswith("- ") or re.match(r"^\d+\.\s", s):
-            flush()
-            par = doc.add_paragraph(style="List Bullet" if s.startswith("- ") else "List Number")
-            add_runs(par, s[2:].strip() if s.startswith("- ") else s.split(" ", 1)[1])
         elif ln.startswith("  ") and doc.paragraphs and not buf:
             add_runs(doc.paragraphs[-1], " " + s)
+        elif s.startswith("- "):
+            flush()
+            add_runs(doc.add_paragraph(style="List Bullet"), s[2:].strip())
+        elif re.match(r"^\d+\.\s", s):
+            flush()
+            # ročno oštevilčenje: slog »List Number« v Wordu nadaljuje številke čez cel dokument
+            par = doc.add_paragraph()
+            par.paragraph_format.left_indent = Cm(0.9)
+            par.paragraph_format.first_line_indent = Cm(-0.6)
+            num, rest = s.split(" ", 1)
+            add_runs(par, f"{num}\t{rest.strip()}")
         else:
             buf.append(s)
     flush()
@@ -334,6 +346,12 @@ fig("f63_kje_zamude.png", "Slika: Zgoščenost zamud, delež zamud po urah in iz
 _usm = find(_t66, "skupina z rezervo")
 table(_usm, "Tabela: Najmanjši ukrep po načinu usmerjanja rezerve (r ≤ 15 min)", font=7, round_=3)
 md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Večina zamude"))
+
+h("Ali cilj drži skozi čas (po mesecih in tednih)", 2)
+md_block(nb_markdown("05_optimizacija.ipynb", "### 6.7").replace("### 6.7 Ali cilj drži skozi čas (po mesecih in tednih)", ""))
+table(find(_t66, "merilo"), "Tabela: Najmanjši ukrep glede na merilo doseganja cilja", font=7, round_=2)
+fig("f64_tedni.png", "Slika: Tedenska točnost pred in po ukrepih", width=15)
+md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Izbrani ukrep drži"))
 
 # ---------------------------------------------------------------- 7
 h("7. Six Sigma analiza – PREJ in POTEM", 1)

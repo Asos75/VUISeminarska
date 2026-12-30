@@ -46,6 +46,8 @@ z regresijskim modelom MLP):
 3. +7 min vozne rezerve za te vlake.
 
 Točnost 88,7 % → 95,3 % (95 % IZ 95,05–95,64 %), sigma nivo 2,71 → 3,18 (DPMO 112.950 → 46.600).
+Cilj drži v vsakem mesecu; za cilj v vsakem tednu je treba ukrep razširiti na vlake z ≥ 15 % zamud
+(četrtina voženj, 2,7 min/vožnjo). Polovica zamud nastane med vožnjo, 10 % vlakov povzroči 57 % zamud.
 
 ## Struktura
 
@@ -55,7 +57,7 @@ Točnost 88,7 % → 95,3 % (95 % IZ 95,05–95,64 %), sigma nivo 2,71 → 3,18 (
 | `notebooks/02_regresija.ipynb` | a) regresija (`arr_delay`): 1.4 bivariatna analiza, 1.5 izbor spremenljivk, 2.1–2.3 modeli, 10-fold CV in izbor treh najboljših |
 | `notebooks/03_klasifikacija.ipynb` | b) klasifikacija (`late`): 1.4 bivariatna analiza, 1.5 izbor spremenljivk, 2.1–2.3 modeli, 10-fold CV in izbor treh najboljših |
 | `notebooks/04_testiranje.ipynb` | 3. končni modeli na celotni učni množici, testna množica, bootstrap IZ |
-| `notebooks/05_optimizacija.ipynb` | 5. vpliv spremenljivk, 6. simulacije in iskanje najmanjšega ukrepa za 95 %, 7. Six Sigma, 8. povzetek |
+| `notebooks/05_optimizacija.ipynb` | 5. vpliv spremenljivk, 6. simulacije, iskanje najmanjšega ukrepa za 95 %, kje nastajajo zamude, stabilnost po tednih in mesecih, 7. Six Sigma, 8. povzetek |
 | `notebooks/skupno.py` | skupna koda za gradnjo modelov in metrike (zvezka 04, 05 in aplikacija) |
 | `app/app.py` | 4. interaktivna aplikacija (Streamlit) |
 | `porocilo/make_report.py` | ustvari končno poročilo `porocilo/Porocilo_VUI_zamude_vlakov.docx` |
