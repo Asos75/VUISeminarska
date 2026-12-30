@@ -41,7 +41,16 @@ def nb_markdown(name, startswith):
         src = "".join(c["source"])
         if c["cell_type"] == "markdown" and src.lstrip().startswith(startswith):
             return src
-    return ""
+    raise ValueError(f"{name}: ni celice, ki se začne z »{startswith}«")
+
+
+def nb_ugotovitev(name, vsebuje):
+    """Razlaga rezultata: celica, ki se začne s »Kaj prikazuje« in vsebuje dani izraz."""
+    nb = json.loads((NB / name).read_text(encoding="utf-8"))
+    zadetki = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "markdown"
+               and "".join(c["source"]).startswith("**Kaj prikazuje") and vsebuje in "".join(c["source"])]
+    assert len(zadetki) == 1, f"{name}: »{vsebuje}« najden {len(zadetki)}-krat"
+    return zadetki[0]
 
 
 def flat(df):
@@ -219,6 +228,9 @@ p("Podatki: ÖBB-Infrastruktur AG, Zuglaufdaten (MMTIS, EU 2024/490), licenca CC
 h("Povzetek za vodstvo", 1)
 md_block(nb_markdown("05_optimizacija.ipynb", "## 8.").replace("## 8. Končni povzetek", ""))
 
+h("Kratek slovar pojmov", 1)
+md_block(nb_markdown("01_podatki.ipynb", "# Seminarska").split("### Kratek slovar pojmov")[1])
+
 # ---------------------------------------------------------------- 1. del
 h("1. Priprava podatkov in osnovna analiza", 1)
 h("1.1 Izbor podatkov", 2)
@@ -246,11 +258,11 @@ t = find(T01, "statistika")
 if t is not None:
     table(t.rename(columns={"": "spremenljivka"}), "Tabela 3: Skupna tabela opisne statistike (vzorec 100.000 voženj)", font=7)
 fig("01_02.png", "Slika 2: Porazdelitve numeričnih spremenljivk (histogram in škatla z brki)")
-md_block(nb_markdown("01_podatki.ipynb", "**Interpretacija.**\n\n- Vse numerične"))
+md_block(nb_ugotovitev("01_podatki.ipynb", "Večina vlakov pride skoraj točno"))
 fig("01_03.png", "Slika 3: Porazdelitve binarnih in kategorialnih spremenljivk")
-md_block(nb_markdown("01_podatki.ipynb", "**Interpretacija.**\n\n- **Zamuda > 5 min**"))
+md_block(nb_ugotovitev("01_podatki.ipynb", "koliko voženj je v vsaki skupini"))
 fig("01_04.png", "Slika 4: Tedenska povprečna zamuda in delež zamujenih voženj")
-md_block(nb_markdown("01_podatki.ipynb", "**Interpretacija.**\n\n- Tedenska"))
+md_block(nb_ugotovitev("01_podatki.ipynb", "po tednih"))
 
 for case, nb, T, pre in [("a) regresija – zamuda ob prihodu (min)", "02_regresija.ipynb", T02, "02"),
                          ("b) klasifikacija – zamuda > 5 min", "03_klasifikacija.ipynb", T03, "03")]:
@@ -261,7 +273,7 @@ for case, nb, T, pre in [("a) regresija – zamuda ob prihodu (min)", "02_regres
     keep = [c for c in ["spremenljivka", "test", "statistika", "p", "učinek", "mera", "referenca", "opis povezave", "velikost učinka"] if c in t.columns]
     table(t[keep], f"Tabela: Bivariatna analiza ({tag}), učna množica", font=7)
     fig(f"{pre}_01.png", f"Slika: Odvisna spremenljivka ({tag}) glede na neodvisne spremenljivke")
-    md_block(nb_markdown(nb, f"**Interpretacija ({tag}).**\n\n- Vse povezave" if tag == "a" else "**Interpretacija (b).**\n\n- Rezultati"))
+    md_block(nb_ugotovitev(nb, "povezavo vsakega dejavnika"))
 
     h(f"1.5 Izbor spremenljivk: {case}", 2)
     fig(f"{pre}_02.png", "Slika: Spearmanove korelacije neodvisnih spremenljivk", width=10)
@@ -269,7 +281,7 @@ for case, nb, T, pre in [("a) regresija – zamuda ob prihodu (min)", "02_regres
     t = find(T, "odločitev")
     if t is not None:
         table(t.rename(columns={"": "spremenljivka"}), f"Tabela: Odločitev o izboru spremenljivk ({tag})", font=7)
-    md_block(nb_markdown(nb, "**Interpretacija.**\n\n- **Zamuda ob odhodu**"))
+    md_block(nb_ugotovitev(nb, "**Izbrani dejavniki:**"))
 
 # ---------------------------------------------------------------- 2. del
 h("2. Gradnja in ocenjevanje modelov", 1)
@@ -284,7 +296,7 @@ for case, T, pre, tag in [("a) regresija", T02, "02", "a"), ("b) klasifikacija",
     fig(f"{pre}_04.png", f"Slika: Metrike po pregibih navzkrižnega preverjanja ({case})")
     fig(f"{pre}_05.png", f"Slika: Napovedi izpuščenih pregibov ({case})")
     nb = "02_regresija.ipynb" if tag == "a" else "03_klasifikacija.ipynb"
-    md_block(nb_markdown(nb, f"**Interpretacija ({tag}).**\n\n- **Najboljši trije"))
+    md_block(nb_ugotovitev(nb, "**Najboljši trije so:**"))
 
 # ---------------------------------------------------------------- 3
 h("3. Izbor najboljših algoritmov in testiranje na testni množici", 1)
@@ -292,11 +304,11 @@ md_block(nb_markdown("04_testiranje.ipynb", "# Seminarska").split("\n", 1)[1])
 table(test_reg, "Tabela: Primerjava modelov na testni množici – a) regresija (n = 20.000)", font=7)
 fig("f30_regresija_test.png", "Slika: a) regresija – napovedi na testni množici in primerjava s CV")
 fig("f31_regresija_ostanki.png", "Slika: Ostanki in umerjenost najboljšega regresijskega modela")
-md_block(nb_markdown("04_testiranje.ipynb", "**Interpretacija (a).**"))
+md_block(nb_ugotovitev("04_testiranje.ipynb", "**Ugotovitev (a):**"))
 table(test_cls, "Tabela: Primerjava modelov na testni množici – b) klasifikacija (n = 20.000)", font=7)
 fig("f32_klasifikacija_test.png", "Slika: b) klasifikacija – ROC, umerjenost, metrike")
 fig("f33_matrike_zmede.png", "Slika: Matrike zmede na testni množici")
-md_block(nb_markdown("04_testiranje.ipynb", "**Interpretacija (b).**"))
+md_block(nb_ugotovitev("04_testiranje.ipynb", "**Ugotovitev (b):**"))
 md_block(nb_markdown("04_testiranje.ipynb", "## Povzetek 3. točke"))
 
 # ---------------------------------------------------------------- 4
@@ -327,19 +339,19 @@ md_block(nb_markdown("05_optimizacija.ipynb", "### 5.3").replace("### 5.3 Povzet
 
 # ---------------------------------------------------------------- 6
 h("6. Testiranje globalnih sprememb (simulacije)", 1)
-md_block(nb_markdown("05_optimizacija.ipynb", "### 6.1").replace("### 6.1 Ukrepi (vzvodi) in kako jih simuliramo", ""))
+md_block(nb_markdown("05_optimizacija.ipynb", "## 6. ").split("### 6.1 Ukrepi (vzvodi) in kako jih simuliramo")[1])
 fig("f60_posamezni_vzvodi.png", "Slika: Učinek posameznega vzvoda na točnost")
-md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Noben vzvod"))
+md_block(nb_ugotovitev("05_optimizacija.ipynb", "Noben ukrep sam ne doseže"))
 md_block(nb_markdown("05_optimizacija.ipynb", "### 6.3").replace("### 6.3 Iskanje najmanjšega ukrepa za 95 % točnost", "**Iskanje najmanjšega ukrepa.**"))
 fig("f61_pareto.png", "Slika: Vse kombinacije vzvodov in Paretova meja", width=13)
-md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Brez vozne"))
+md_block(nb_ugotovitev("05_optimizacija.ipynb", "Brez rezerve cilja"))
 pp = prepo[prepo.Metrika.str.startswith("točnost")].copy()
 pp["Interpretacija"] = pp["Cilj 95 %"].map({"dosežen": "cilj dosežen", "ni dosežen": "cilj ni dosežen"})
 table(pp.drop(columns=["Cilj 95 %", "Metrika"]), "Tabela: Pred–potem – točnost ≤ 5 min (%) po modelih in scenarijih", font=7, round_=2)
 table(prepo[~prepo.Metrika.str.startswith("točnost")].drop(columns=["Cilj 95 %"]),
       "Tabela: Pred–potem – dodatni metriki (povprečna zamuda, razvrščene kot zamuda)", font=7, round_=2)
 fig("f62_pred_po.png", "Slika: Točnost po scenarijih in porazdelitev zamude pred in po S4")
-md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **S1"))
+md_block(nb_ugotovitev("05_optimizacija.ipynb", "**S1**"))
 
 h("6.6 Kje nastajajo zamude in ali lahko ukrep še bolj usmerimo", 2)
 md_block(nb_markdown("05_optimizacija.ipynb", "### 6.6").replace("### 6.6 Kje nastajajo zamude in ali lahko ukrep še bolj usmerimo", ""))
@@ -349,19 +361,19 @@ table(find(_t66, "delež zamud – zgornjih 10 %"), "Tabela: Zgoščenost zamud"
 fig("f63_kje_zamude.png", "Slika: Zgoščenost zamud, delež zamud po urah in izhodne postaje z največ zamudami")
 _usm = find(_t66, "skupina z rezervo")
 table(_usm, "Tabela: Najmanjši ukrep po načinu usmerjanja rezerve (r ≤ 15 min)", font=7, round_=3)
-md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Večina zamude"))
+md_block(nb_ugotovitev("05_optimizacija.ipynb", "Polovica zamujenih vlakov"))
 
 h("Prepozni odhodi: konica, vikendi in prazniki", 3)
 md_block(nb_markdown("05_optimizacija.ipynb", "#### Prepozni odhodi").replace("#### Prepozni odhodi: konica, vikendi in prazniki", ""))
 table(find(_t66, "odhod > 5 min (%)"), "Tabela: Zamuda ob odhodu in prihodu po vrsti dneva in konici (celoten vzorec)", font=6.5, round_=2)
 table(find(_t66, "ukrep A (odhod ≤ 2 min) velja za"), "Tabela: Ukrep A le v delu dneva (ob ukrepih B in C)", round_=2)
-md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Vikendi in prazniki"))
+md_block(nb_ugotovitev("05_optimizacija.ipynb", "V konici je prepoznih odhodov"))
 
 h("6.7 Ali cilj drži skozi čas (po mesecih in tednih)", 2)
 md_block(nb_markdown("05_optimizacija.ipynb", "### 6.7").replace("### 6.7 Ali cilj drži skozi čas (po mesecih in tednih)", ""))
 table(find(_t66, "merilo"), "Tabela: Najmanjši ukrep glede na merilo doseganja cilja", font=7, round_=2)
 fig("f64_tedni.png", "Slika: Tedenska točnost pred in po ukrepih", width=15)
-md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Izbrani ukrep drži"))
+md_block(nb_ugotovitev("05_optimizacija.ipynb", "v vsakem mesecu"))
 
 _n06 = "06_prazniki_in_delitev.ipynb"
 _t06 = nb_tables(_n06)
@@ -369,7 +381,7 @@ h("6.8 Ali so vikendi in prazniki bolj problematični", 2)
 md_block(nb_markdown(_n06, "## 6.8").split("\n", 1)[1])
 table(find(_t06, "vrsta dneva"), "Tabela: Točnost po vrsti dneva (vse očiščene vožnje, n = 2.001.818)", font=7, round_=2)
 fig("f65_vrsta_dneva.png", "Slika: Delež zamujenih voženj po vrsti dneva in po mesecih")
-md_block(nb_markdown(_n06, "**Interpretacija.**\n\n- **Vikendi in prazniki niso"))
+md_block(nb_ugotovitev(_n06, "Vikendi in prazniki niso"))
 
 h("6.9 Ali se splača dolge vožnje razdeliti na krajše", 2)
 md_block(nb_markdown(_n06, "## 6.9").split("\n", 1)[1])
@@ -381,7 +393,7 @@ md_block(nb_markdown(_n06, "### Simulacija delitve"))
 table(find(_t06, "možnost"), "Tabela: Delitev proti rezervi (vožnje nad 120 min, b = 10 min, φ = 0,5)", font=8, round_=1)
 fig("f66_delitev.png", "Slika: Zgornja meja učinka in točnost potnika po možnostih")
 table(find(_t06, "rezerva (ob ukrepih A in B)"), "Tabela: Komu dodati rezervo (ob ukrepih A in B)", font=8, round_=2)
-md_block(nb_markdown(_n06, "**Interpretacija.**\n\n- **Dolge vožnje res"))
+md_block(nb_ugotovitev(_n06, "Dolge vožnje res"))
 
 h("6.10 Primerjava rešitev in izbira", 2)
 md_block(nb_markdown(_n06, "## 6.10").split("\n", 1)[1])

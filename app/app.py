@@ -266,13 +266,13 @@ with tab2:
 # ------------------------------------------------------------------ globalna optimizacija
 with tab3:
     st.subheader("Globalni ukrepi na celotni testni množici in cilj 95 % točnosti")
-    st.write("Stanje po ukrepu: regresija ohrani dejanski ostanek vsake vožnje (konservativno), "
-             "klasifikacija uporabi povprečno napovedano verjetnost (umerjeni modeli).")
+    st.write("Nastavite ukrepe A, B in C ter opazujte, ali točnost doseže 95 %. Regresija upošteva tudi nepredvidene "
+             "težave med vožnjo, zato je njena ocena previdnejša. Klasifikacija uporabi povprečno verjetnost zamude.")
     d = OPT or {"c_max_zamuda_odhod": 2.0, "t_prag_kronicnosti": 0.2, "r_rezerva_min": 7}
     c1, c2, c3 = st.columns(3)
     cap_g = c1.slider("A – največja zamuda ob odhodu c (min)", 0.0, 15.0, float(d["c_max_zamuda_odhod"]), 0.5)
-    t_g = c2.slider("B – prag kronične zamudnosti t", 0.05, 1.0, float(d["t_prag_kronicnosti"]), 0.05)
-    r_g = c3.slider("C – vozna rezerva za kronične vlake r (min)", 0, 15, int(d["r_rezerva_min"]), 1)
+    t_g = c2.slider("B – uredimo vlake z deležem zamud vsaj t", 0.05, 1.0, float(d["t_prag_kronicnosti"]), 0.05)
+    r_g = c3.slider("C – časovna rezerva za te vlake r (min)", 0, 15, int(d["r_rezerva_min"]), 1)
     if OPT:
         st.caption(f"Optimalna kombinacija iz zvezka 05: c = {OPT['c_max_zamuda_odhod']} min, "
                    f"t = {OPT['t_prag_kronicnosti']}, r = {OPT['r_rezerva_min']} min.")
@@ -285,7 +285,7 @@ with tab3:
         p_after = np.mean(new > LATE_MIN)
     else:
         p_after = p_before + predict(task, name, after).mean() - predict(task, name, test).mean()
-        st.info("Klasifikacijski model rezerve r ne vidi (ni njegova spremenljivka); za učinek rezerve izberite regresijo.")
+        st.info("Klasifikacijski model rezerve ne upošteva. Če želite videti učinek rezerve, izberite regresijo.")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Točnost PRED", f"{1 - p_before:.2%}")
     c2.metric("Točnost PO", f"{1 - p_after:.2%}", f"{(p_before - p_after) * 100:+.2f} odst. točke")
