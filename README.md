@@ -25,7 +25,8 @@ jupyter notebook
 ```
 
 Vrstni red: `01_podatki.ipynb` (ustvari vzorec) → `02_regresija.ipynb` in `03_klasifikacija.ipynb`
-(poljuben vrstni red) → `04_testiranje.ipynb` (končni modeli) → `05_optimizacija.ipynb`.
+(poljuben vrstni red) → `04_testiranje.ipynb` (končni modeli) → `05_optimizacija.ipynb` →
+`06_prazniki_in_delitev.ipynb`.
 V VS Code izberite jedro `.venv`. Zvezka 02 in 03 potrebujeta vsak po nekaj minut (10 vzporednih procesov).
 
 Aplikacija (po zvezkih 01–04) in poročilo:
@@ -58,6 +59,7 @@ Cilj drži v vsakem mesecu; za cilj v vsakem tednu je treba ukrep razširiti na 
 | `notebooks/03_klasifikacija.ipynb` | b) klasifikacija (`late`): 1.4 bivariatna analiza, 1.5 izbor spremenljivk, 2.1–2.3 modeli, 10-fold CV in izbor treh najboljših |
 | `notebooks/04_testiranje.ipynb` | 3. končni modeli na celotni učni množici, testna množica, bootstrap IZ |
 | `notebooks/05_optimizacija.ipynb` | 5. vpliv spremenljivk, 6. simulacije, iskanje najmanjšega ukrepa za 95 %, kje nastajajo zamude, stabilnost po tednih in mesecih, 7. Six Sigma, 8. povzetek |
+| `notebooks/06_prazniki_in_delitev.ipynb` | 6.8 vikendi in prazniki proti delavnikom, 6.9 ali se splača deliti dolge vožnje, 6.10 primerjava rešitev in izbira |
 | `notebooks/skupno.py` | skupna koda za gradnjo modelov in metrike (zvezka 04, 05 in aplikacija) |
 | `app/app.py` | 4. interaktivna aplikacija (Streamlit) |
 | `porocilo/make_report.py` | ustvari končno poročilo `porocilo/Porocilo_VUI_zamude_vlakov.docx` |

@@ -151,7 +151,8 @@ def table_from_rows(header, rows, font=8, widths=None):
     for r in rows:
         cells = t.add_row().cells
         for i, c in enumerate(r):
-            cells[i].text = "" if pd.isna(c) else str(c)
+            cells[i].text = ""
+            add_runs(cells[i].paragraphs[0], "" if pd.isna(c) else str(c))
     for row in t.rows:
         for cell in row.cells:
             for par in cell.paragraphs:
@@ -223,7 +224,10 @@ h("1. Priprava podatkov in osnovna analiza", 1)
 h("1.1 Izbor podatkov", 2)
 md_block(nb_markdown("01_podatki.ipynb", "## 1.1").replace("## 1.1 Izbor podatkov", ""))
 p("**Cilj optimizacije (potrjena ideja):** z najmanjšim možnim posegom doseči, da vsaj 95 % voženj prispe z "
-  "zamudo največ 5 min (merilo točnosti ÖBB). Izhodišče na testnem obdobju je 88,7 %.")
+  "zamudo največ 5 min (merilo točnosti ÖBB). Izhodišče na testnem obdobju je 88,7 %. "
+  "Mejo ≤ 5 min uporablja ÖBB (https://www.oebb.at/de/rechtliches/puenktlichkeit), 95 % pa je cilj te naloge. "
+  "ÖBB za leto 2025 objavlja 94,1 % točnih vlakov; z našimi deleži to ni neposredno primerljivo, ker tu štejemo "
+  "vse vožnje v podatkih in le prihod na zadnjo točko.")
 md_block(nb_markdown("01_podatki.ipynb", "## Izpeljane spremenljivke"))
 
 h("1.2 Pregled in čiščenje podatkov", 2)
@@ -337,7 +341,7 @@ table(prepo[~prepo.Metrika.str.startswith("točnost")].drop(columns=["Cilj 95 %"
 fig("f62_pred_po.png", "Slika: Točnost po scenarijih in porazdelitev zamude pred in po S4")
 md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **S1"))
 
-h("Kje nastajajo zamude in ali lahko ukrep še bolj usmerimo", 2)
+h("6.6 Kje nastajajo zamude in ali lahko ukrep še bolj usmerimo", 2)
 md_block(nb_markdown("05_optimizacija.ipynb", "### 6.6").replace("### 6.6 Kje nastajajo zamude in ali lahko ukrep še bolj usmerimo", ""))
 _t66 = nb_tables("05_optimizacija.ipynb")
 table(find(_t66, "kazalnik"), "Tabela: Razgradnja zamude (testna množica, dejanski podatki)", round_=2)
@@ -353,11 +357,34 @@ table(find(_t66, "odhod > 5 min (%)"), "Tabela: Zamuda ob odhodu in prihodu po v
 table(find(_t66, "ukrep A (odhod ≤ 2 min) velja za"), "Tabela: Ukrep A le v delu dneva (ob ukrepih B in C)", round_=2)
 md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Vikendi in prazniki"))
 
-h("Ali cilj drži skozi čas (po mesecih in tednih)", 2)
+h("6.7 Ali cilj drži skozi čas (po mesecih in tednih)", 2)
 md_block(nb_markdown("05_optimizacija.ipynb", "### 6.7").replace("### 6.7 Ali cilj drži skozi čas (po mesecih in tednih)", ""))
 table(find(_t66, "merilo"), "Tabela: Najmanjši ukrep glede na merilo doseganja cilja", font=7, round_=2)
 fig("f64_tedni.png", "Slika: Tedenska točnost pred in po ukrepih", width=15)
 md_block(nb_markdown("05_optimizacija.ipynb", "**Interpretacija.**\n\n- **Izbrani ukrep drži"))
+
+_n06 = "06_prazniki_in_delitev.ipynb"
+_t06 = nb_tables(_n06)
+h("6.8 Ali so vikendi in prazniki bolj problematični", 2)
+md_block(nb_markdown(_n06, "## 6.8").split("\n", 1)[1])
+table(find(_t06, "vrsta dneva"), "Tabela: Točnost po vrsti dneva (vse očiščene vožnje, n = 2.001.818)", font=7, round_=2)
+fig("f65_vrsta_dneva.png", "Slika: Delež zamujenih voženj po vrsti dneva in po mesecih")
+md_block(nb_markdown(_n06, "**Interpretacija.**\n\n- **Vikendi in prazniki niso"))
+
+h("6.9 Ali se splača dolge vožnje razdeliti na krajše", 2)
+md_block(nb_markdown(_n06, "## 6.9").split("\n", 1)[1])
+table(find(_t06, "trajanje vožnje"), "Tabela: Zamude po načrtovanem času vožnje", font=8, round_=1)
+table(find(_t06, "meja za dolgo vožnjo"), "Tabela: Zgornja meja učinka ukrepov pri dolgih vožnjah", font=8, round_=1)
+md_block(nb_markdown(_n06, "### Ali krajša"))
+table(find(_t06, "izvedba istega vlaka"), "Tabela: Isti vlak v običajni in skrajšani izvedbi (439 vlakov)", font=8, round_=1)
+md_block(nb_markdown(_n06, "### Simulacija delitve"))
+table(find(_t06, "možnost"), "Tabela: Delitev proti rezervi (vožnje nad 120 min, b = 10 min, φ = 0,5)", font=8, round_=1)
+fig("f66_delitev.png", "Slika: Zgornja meja učinka in točnost potnika po možnostih")
+table(find(_t06, "rezerva (ob ukrepih A in B)"), "Tabela: Komu dodati rezervo (ob ukrepih A in B)", font=8, round_=2)
+md_block(nb_markdown(_n06, "**Interpretacija.**\n\n- **Dolge vožnje res"))
+
+h("6.10 Primerjava rešitev in izbira", 2)
+md_block(nb_markdown(_n06, "## 6.10").split("\n", 1)[1])
 
 # ---------------------------------------------------------------- 7
 h("7. Six Sigma analiza – PREJ in POTEM", 1)
@@ -374,7 +401,7 @@ md_block(nb_markdown("05_optimizacija.ipynb", "## 8.").replace("## 8. Končni po
 h("Priloge in oddaja", 1)
 bullets([
     "Zvezki: `notebooks/01_podatki.ipynb` (1.1–1.3), `02_regresija.ipynb` in `03_klasifikacija.ipynb` (1.4–2.3), "
-    "`04_testiranje.ipynb` (3), `05_optimizacija.ipynb` (5–8); skupna koda `notebooks/skupno.py`.",
+    "`04_testiranje.ipynb` (3), `05_optimizacija.ipynb` (5–8), `06_prazniki_in_delitev.ipynb` (6.8–6.10); skupna koda `notebooks/skupno.py`.",
     "Aplikacija: `app/app.py` (Streamlit), zagon `streamlit run app/app.py`.",
     "Poročilo ustvari `python porocilo/make_report.py`.",
 ])
